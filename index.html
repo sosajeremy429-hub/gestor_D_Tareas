@@ -18,26 +18,45 @@
         <section class="panel">
             <h2>Agregar nueva tarea</h2>
 
-            <form id="taskForm">
+            <form id="formulario-tarea">
                 <input
                     type="text"
-                    id="taskInput"
+                    id="descripcion"
                     placeholder="¿Qué necesitas hacer?"
                     autocomplete="off"
                 >
+
+                <select id="prioridad" aria-label="Prioridad de la tarea">
+                    <option value="Alta">Alta</option>
+                    <option value="Media" selected>Media</option>
+                    <option value="Baja">Baja</option>
+                </select>
 
                 <button type="submit" class="btn-agregar">
                     + Agregar tarea
                 </button>
             </form>
+
+            <p id="error" class="mensaje-error" role="alert" hidden></p>
         </section>
 
         <section class="panel">
             <div class="titulo-lista">
-                <h2>Mi lista de tareas</h2>
+                <div>
+                    <h2>Mi lista de tareas</h2>
+                    <p id="resumen-tareas" class="resumen-tareas">0 tareas registradas · 0 completadas</p>
+                </div>
+
+                <select id="filtro" aria-label="Filtrar tareas por estado">
+                    <option value="Todas">Todas</option>
+                    <option value="Pendiente">Pendientes</option>
+                    <option value="Completada">Completadas</option>
+                </select>
             </div>
 
-            <ul id="taskList">
+            <p id="mensaje-vacio" class="mensaje-vacio">No hay tareas para mostrar.</p>
+
+            <ul id="lista-tareas">
                 <!-- Aquí aparecerán las tareas -->
             </ul>
         </section>

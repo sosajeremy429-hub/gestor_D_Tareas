@@ -1,127 +1,219 @@
- /* ESTILOS GENERALES */
 * {
+    box-sizing: border-box;
     margin: 0;
     padding: 0;
-    box-sizing: border-box;
 }
 
 body {
-    font-family: Arial, sans-serif;
-    background: #f1f4f9;
-    color: #263238;
+    background-color: #121316;
+    color: #f3f4f6;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    line-height: 1.5;
     min-height: 100vh;
-    padding: 40px 20px;
 }
 
-/* CONTENEDOR PRINCIPAL */
 .contenedor {
-    max-width: 750px;
-    margin: auto;
+    max-width: 760px;
+    margin: 2.5rem auto;
+    padding: 0 1.25rem;
 }
 
-/* ENCABEZADO */
 .encabezado {
     text-align: center;
-    margin-bottom: 35px;
+    margin-bottom: 2rem;
 }
 
 .encabezado h1 {
-    font-size: 36px;
-    color: #263b63;
-    margin-bottom: 10px;
+    color: #93b4f8;
+    font-size: 2.4rem;
+    font-weight: 700;
+    margin-bottom: 0.4rem;
 }
 
 .encabezado p {
-    color: #718096;
-    font-size: 16px;
+    color: #8b95a5;
+    font-size: 1rem;
 }
 
-/* PANELES */
 .panel {
-    background: white;
-    padding: 25px;
+    background-color: #181a1f;
     border-radius: 14px;
-    margin-bottom: 25px;
-    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.06);
+    padding: 1.75rem;
+    margin-bottom: 1.5rem;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
 }
 
 .panel h2 {
-    font-size: 20px;
-    margin-bottom: 20px;
-    color: #263b63;
+    color: #f3f4f6;
+    font-size: 1.2rem;
+    font-weight: 700;
+    margin-bottom: 1rem;
 }
 
-/* FORMULARIO */
-#taskForm {
+#formulario-tarea {
     display: flex;
-    gap: 12px;
+    gap: 0.75rem;
+    flex-wrap: wrap;
 }
 
-#taskInput {
+#descripcion {
     flex: 1;
-    padding: 14px;
-    border: 1px solid #d5dce5;
+    min-width: 220px;
+    padding: 0.85rem 1rem;
     border-radius: 8px;
-    font-size: 15px;
+    border: 1px solid #4b5262;
+    background-color: #262930;
+    color: #f3f4f6;
+    font-size: 0.95rem;
+}
+
+#descripcion::placeholder {
+    color: #8b95a5;
+}
+
+#descripcion:focus,
+#prioridad:focus,
+#filtro:focus {
     outline: none;
+    border-color: #93b4f8;
 }
 
-#taskInput:focus {
-    border-color: #5379bd;
-}
-
-/* BOTÓN AGREGAR */
-.btn-agregar {
-    background: #365b96;
-    color: white;
-    border: none;
-    padding: 14px 20px;
+#prioridad,
+#filtro {
+    padding: 0.85rem 1rem;
     border-radius: 8px;
+    border: 1px solid #4b5262;
+    background-color: #262930;
+    color: #f3f4f6;
+    font-size: 0.95rem;
     cursor: pointer;
-    font-size: 14px;
-    font-weight: bold;
+}
+
+.btn-agregar {
+    padding: 0.55rem 0.9rem;
+    border: none;
+    border-radius: 8px;
+    background-color: #3662b8;
+    color: #ffffff;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    align-self: center;
+    transition: background-color 0.2s ease;
 }
 
 .btn-agregar:hover {
-    background: #274675;
+    background-color: #2b529e;
 }
 
-/* LISTA DE TAREAS */
-#taskList {
-    list-style: none;
+.mensaje-error {
+    color: #f87171;
+    font-size: 0.9rem;
+    margin-top: 0.75rem;
 }
 
-#taskList li {
-    padding: 15px;
-    border-bottom: 1px solid #edf0f4;
-}
-
-/* TÍTULO DE LA LISTA */
 .titulo-lista {
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: 1rem;
+    margin-bottom: 1rem;
+    flex-wrap: wrap;
 }
 
-/* PIE DE PÁGINA */
+.titulo-lista h2 {
+    margin-bottom: 0.2rem;
+}
+
+.resumen-tareas,
+.mensaje-vacio {
+    color: #8b95a5;
+    font-size: 0.9rem;
+}
+
+.oculto {
+    display: none !important;
+}
+
+#lista-tareas {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+}
+
+.tarea {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.85rem 1rem;
+    background-color: #22252c;
+    border: 1px solid #323642;
+    border-radius: 8px;
+}
+
+.tarea__texto {
+    flex: 1;
+    word-break: break-word;
+}
+
+.tarea--completada .tarea__texto {
+    text-decoration: line-through;
+    opacity: 0.55;
+}
+
+.prioridad {
+    font-size: 0.78rem;
+    font-weight: 600;
+    padding: 0.22rem 0.65rem;
+    border-radius: 999px;
+}
+
+.prioridad--alta {
+    background-color: rgba(239, 68, 68, 0.2);
+    color: #f87171;
+}
+
+.prioridad--media {
+    background-color: rgba(245, 158, 11, 0.2);
+    color: #fbbf24;
+}
+
+.prioridad--baja {
+    background-color: rgba(16, 185, 129, 0.2);
+    color: #34d399;
+}
+
+.btn {
+    border: none;
+    border-radius: 6px;
+    padding: 0.45rem 0.8rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.btn--completar {
+    background-color: #2563eb;
+    color: #ffffff;
+}
+
+.btn--completar:hover {
+    background-color: #1d4ed8;
+}
+
+.btn--eliminar {
+    background-color: #dc2626;
+    color: #ffffff;
+}
+
+.btn--eliminar:hover {
+    background-color: #b91c1c;
+}
+
 footer {
     text-align: center;
-    color: #8994a3;
-    font-size: 13px;
-    padding: 15px;
-}
-
-/* DISEÑO PARA CELULARES */
-@media (max-width: 600px) {
-    #taskForm {
-        flex-direction: column;
-    }
-
-    .encabezado h1 {
-        font-size: 28px;
-    }
-
-    .btn-agregar {
-        width: 100%;
-    }
+    color: #6b7280;
+    font-size: 0.85rem;
+    margin-top: 2rem;
 }
