@@ -1,0 +1,465 @@
+"use strict";
+
+// BASE: referencias y datos principales del proyecto.
+const CLAVE_ALMACENAMIENTO = "gestorTareas";
+const formulario = document.getElementById("formulario-tarea");
+const campoDescripcion = document.getElementById("descripcion");
+const campoPrioridad = document.getElementById("prioridad");
+const filtro = document.getElementById("filtro");
+const listaTareas = document.getElementById("lista-tareas");
+const mensajeVacio = document.getElementById("mensaje-vacio");
+const resumenTareas = document.getElementById("resumen-tareas");
+
+let tareas = cargarTareas();
+
+// Carga las tareas guardadas en localStorage.
+function cargarTareas() {
+  try {
+    const datos = JSON.parse(localStorage.getItem(CLAVE_ALMACENAMIENTO));
+    return Array.isArray(datos) ? datos : [];
+  } catch (error) {
+    console.error("No se pudieron cargar las tareas:", error);
+    return [];
+  }
+}
+
+// Guarda la lista actual de tareas.
+function guardarTareas() {
+  localStorage.setItem(CLAVE_ALMACENAMIENTO, JSON.stringify(tareas));
+}
+
+// Crea y devuelve un elemento span con texto seguro.
+function crearTexto(clase, contenido) {
+  const elemento = document.createElement("span");
+  elemento.className = clase;
+  elemento.textContent = contenido;
+  return elemento;
+}
+
+// Construye el elemento HTML de una tarea.
+function crearElementoTarea(tarea) {
+  const elemento = document.createElement("li");
+  elemento.className = "tarea";
+
+  if (tarea.estado === "Completada") {
+    elemento.classList.add("tarea--completada");
+  }
+
+  elemento.appendChild(crearTexto("tarea__texto", tarea.descripcion));
+
+  const clasePrioridad = tarea.prioridad.toLowerCase();
+  elemento.appendChild(
+    crearTexto(`prioridad prioridad--${clasePrioridad}`, tarea.prioridad)
+  );
+
+  const botonAlternar = document.createElement("button");
+  botonAlternar.className = "btn btn--completar";
+  botonAlternar.type = "button";
+  botonAlternar.dataset.accion = "alternar";
+  botonAlternar.dataset.id = String(tarea.id);
+  botonAlternar.textContent =
+    tarea.estado === "Pendiente" ? "Completar" : "Reabrir";
+
+  const botonEliminar = document.createElement("button");
+  botonEliminar.className = "btn btn--eliminar";
+  botonEliminar.type = "button";
+  botonEliminar.dataset.accion = "eliminar";
+  botonEliminar.dataset.id = String(tarea.id);
+  botonEliminar.textContent = "Eliminar";
+
+  elemento.append(botonAlternar, botonEliminar);
+  return elemento;
+}
+
+// Muestra las tareas según el filtro seleccionado.
+function renderizarTareas() {
+  const valorFiltro = filtro.value;
+  const tareasFiltradas = tareas.filter((tarea) => {
+    return valorFiltro === "Todas" || tarea.estado === valorFiltro;
+  });
+
+  listaTareas.replaceChildren();
+
+  tareasFiltradas.forEach((tarea) => {
+    listaTareas.appendChild(crearElementoTarea(tarea));
+  });
+
+  mensajeVacio.classList.toggle("oculto", tareasFiltradas.length > 0);
+
+  const total = tareas.length;
+  const completadas = tareas.filter(
+    (tarea) => tarea.estado === "Completada"
+  ).length;
+
+  resumenTareas.textContent =
+    `${total} ${total === 1 ? "tarea" : "tareas"} registradas · ${completadas} completadas`;
+}
+
+// Registra una nueva tarea.
+function agregarTarea(evento) {
+  evento.preventDefault();
+
+  const descripcion = campoDescripcion.value.trim();
+  const prioridad = campoPrioridad.value;
+
+  if (!descripcion) {
+    campoDescripcion.focus();
+    return;
+  }
+
+  const nuevaTarea = {
+    id: Date.now(),
+    descripcion: descripcion,
+    estado: "Pendiente",
+    prioridad: prioridad || "Media"
+  };
+
+  tareas.push(nuevaTarea);
+  guardarTareas();
+  renderizarTareas();
+
+  formulario.reset();
+  campoPrioridad.value = "Media";
+  campoDescripcion.focus();
+}
+
+// Cambia el estado de una tarea entre Pendiente y Completada.
+function alternarEstado(id) {
+  const tarea = tareas.find((elemento) => elemento.id === id);
+
+  if (!tarea) return;
+
+  tarea.estado =
+    tarea.estado === "Pendiente" ? "Completada" : "Pendiente";
+
+  guardarTareas();
+  renderizarTareas();
+}
+
+// Elimina una tarea por su identificador.
+function eliminarTarea(id) {
+  tareas = tareas.filter((tarea) => tarea.id !== id);
+  guardarTareas();
+  renderizarTareas();
+}
+
+// Atiende los botones de cada tarea mediante delegación de eventos.
+function gestionarAcciones(evento) {
+  const boton = evento.target.closest("button[data-accion]");
+
+  if (!boton || !listaTareas.contains(boton)) return;
+
+  const id = Number(boton.dataset.id);
+  if (!Number.isFinite(id)) return;
+
+  if (boton.dataset.accion === "alternar") {
+    alternarEstado(id);
+  } else if (boton.dataset.accion === "eliminar") {
+    eliminarTarea(id);
+  }
+}
+
+// Eventos principales.
+formulario.addEventListener("submit", agregarTarea);
+filtro.addEventListener("change", renderizarTareas);
+listaTareas.addEventListener("click", gestionarAcciones);
+
+// Presenta las tareas guardadas al abrir la página.
+renderizarTareas();
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gestor de Tareas Personales</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <main class="contenedor">
+    <header class="encabezado">
+      <p class="etiqueta">ORGANIZACIÓN PERSONAL</p>
+      <h1>Gestor de tareas</h1>
+      <p class="subtitulo">Organiza tus actividades y lleva el control de tus pendientes.</p>
+    </header>
+
+    <section class="panel" aria-labelledby="titulo-formulario">
+      <h2 id="titulo-formulario">Agregar nueva tarea</h2>
+      <form id="formulario-tarea">
+        <div class="campo campo-descripcion">
+          <label for="descripcion">Descripción de la tarea</label>
+          <input id="descripcion" name="descripcion" type="text"
+                 placeholder="Ej. Estudiar para el examen" maxlength="180" required>
+        </div>
+        <div class="campo">
+          <label for="prioridad">Prioridad</label>
+          <select id="prioridad" name="prioridad">
+            <option value="Media" selected>Media</option>
+            <option value="Alta">Alta</option>
+            <option value="Baja">Baja</option>
+          </select>
+        </div>
+        <button class="btn btn--agregar" type="submit">Agregar tarea</button>
+      </form>
+    </section>
+
+    <section class="panel" aria-labelledby="titulo-lista">
+      <div class="lista-encabezado">
+        <div>
+          <h2 id="titulo-lista">Mis tareas</h2>
+          <p id="resumen-tareas" class="resumen">0 tareas registradas</p>
+        </div>
+        <label class="filtro-label" for="filtro">Mostrar
+          <select id="filtro">
+            <option value="Todas">Todas</option>
+            <option value="Pendiente">Pendiente</option>
+            <option value="Completada">Completada</option>
+          </select>
+        </label>
+      </div>
+      <ul id="lista-tareas" class="lista-tareas" aria-live="polite"></ul>
+      <p id="mensaje-vacio" class="mensaje-vacio">Todavía no tienes tareas. ¡Agrega la primera!</p>
+    </section>
+    <footer>Los cambios se guardan automáticamente en este dispositivo.</footer>
+  </main>
+</body>
+</html>
+
+* {
+  box-sizing: border-box;
+}
+
+:root {
+  font-family: Arial, Helvetica, sans-serif;
+  color: #172033;
+  background: #f3f5f9;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  padding: 42px 18px;
+}
+
+.contenedor {
+  width: min(850px, 100%);
+  margin: 0 auto;
+}
+
+.encabezado {
+  margin-bottom: 28px;
+}
+
+.etiqueta {
+  color: #4967c5;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+}
+
+h1 {
+  margin: 8px 0;
+  font-size: clamp(30px, 5vw, 42px);
+}
+
+.subtitulo, .resumen, footer {
+  color: #68738a;
+}
+
+.panel {
+  background: #fff;
+  border: 1px solid #e4e8f0;
+  border-radius: 14px;
+  padding: 24px;
+  margin-bottom: 20px;
+  box-shadow: 0 8px 24px rgba(26, 39, 70, 0.05);
+}
+
+h2 {
+  margin: 0 0 18px;
+  font-size: 19px;
+}
+
+#formulario-tarea {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 150px auto;
+  gap: 14px;
+  align-items: end;
+}
+
+.campo {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+label {
+  font-size: 13px;
+  font-weight: 700;
+}
+
+input, select {
+  width: 100%;
+  min-height: 43px;
+  border: 1px solid #d8deea;
+  border-radius: 8px;
+  padding: 0 12px;
+  background: #fff;
+  color: #172033;
+  font: inherit;
+}
+
+input:focus, select:focus {
+  outline: 2px solid #b9c8ff;
+  border-color: #4967c5;
+}
+
+.btn {
+  border: 0;
+  border-radius: 8px;
+  min-height: 38px;
+  padding: 0 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: opacity .15s ease, transform .15s ease;
+}
+
+.btn:hover {
+  opacity: .88;
+  transform: translateY(-1px);
+}
+
+.btn--agregar {
+  min-height: 43px;
+  background: #3156c8;
+  color: white;
+  white-space: nowrap;
+}
+
+.lista-encabezado {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+}
+
+.lista-encabezado h2 {
+  margin-bottom: 5px;
+}
+
+.resumen {
+  margin: 0;
+  font-size: 13px;
+}
+
+.filtro-label {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.filtro-label select {
+  width: auto;
+  min-width: 125px;
+}
+
+.lista-tareas {
+  list-style: none;
+  padding: 0;
+  margin: 22px 0 0;
+  display: grid;
+  gap: 10px;
+}
+
+.tarea {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid #e7eaf1;
+  border-radius: 10px;
+  background: #fff;
+}
+
+.tarea__texto {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+
+.tarea--completada .tarea__texto {
+  color: #8992a3;
+  text-decoration: line-through;
+}
+
+.prioridad {
+  font-size: 11px;
+  font-weight: 700;
+  border-radius: 20px;
+  padding: 6px 9px;
+  white-space: nowrap;
+}
+
+.prioridad--alta {
+  color: #a52d36;
+  background: #fdebed;
+}
+
+.prioridad--media {
+  color: #8a5b0b;
+  background: #fff3d9;
+}
+
+.prioridad--baja {
+  color: #24734a;
+  background: #e5f6ec;
+}
+
+.btn--completar {
+  color: #244baf;
+  background: #eaf0ff;
+}
+
+.btn--eliminar {
+  color: #a52d36;
+  background: #fdebed;
+}
+
+.mensaje-vacio {
+  color: #7a8498;
+  text-align: center;
+  padding: 25px 10px 8px;
+}
+
+.mensaje-vacio.oculto {
+  display: none;
+}
+
+footer {
+  text-align: center;
+  font-size: 12px;
+  padding: 8px;
+}
+
+@media (max-width: 680px) {
+  #formulario-tarea {
+    grid-template-columns: 1fr;
+  }
+
+  .btn--agregar {
+    width: 100%;
+  }
+
+  .tarea {
+    flex-wrap: wrap;
+  }
+
+  .tarea__texto {
+    flex-basis: calc(100% - 12px);
+  }
+
+  .lista-encabezado {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
