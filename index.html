@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestor de Tareas Personales</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <main class="contenedor">
+
+        <header class="encabezado">
+            <h1>Mis tareas</h1>
+            <p>Organiza tu día y cumple tus objetivos.</p>
+        </header>
+
+        <section class="panel">
+            <h2>Agregar nueva tarea</h2>
+
+            <form id="taskForm">
+                <input
+                    type="text"
+                    id="taskInput"
+                    placeholder="¿Qué necesitas hacer?"
+                    autocomplete="off"
+                >
+
+                <button type="submit" class="btn-agregar">
+                    + Agregar tarea
+                </button>
+            </form>
+        </section>
+
+        <section class="panel">
+            <div class="titulo-lista">
+                <h2>Mi lista de tareas</h2>
+            </div>
+
+            <ul id="taskList">
+                <!-- Aquí aparecerán las tareas -->
+            </ul>
+        </section>
+
+        <footer>
+            <p>Gestor de Tareas Personales © 2026</p>
+        </footer>
+
+    </main>
+
+    <script src="app.js"></script>
+
+</body>
+</html>

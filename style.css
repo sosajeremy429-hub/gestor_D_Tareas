@@ -1,0 +1,127 @@
+ /* ESTILOS GENERALES */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f1f4f9;
+    color: #263238;
+    min-height: 100vh;
+    padding: 40px 20px;
+}
+
+/* CONTENEDOR PRINCIPAL */
+.contenedor {
+    max-width: 750px;
+    margin: auto;
+}
+
+/* ENCABEZADO */
+.encabezado {
+    text-align: center;
+    margin-bottom: 35px;
+}
+
+.encabezado h1 {
+    font-size: 36px;
+    color: #263b63;
+    margin-bottom: 10px;
+}
+
+.encabezado p {
+    color: #718096;
+    font-size: 16px;
+}
+
+/* PANELES */
+.panel {
+    background: white;
+    padding: 25px;
+    border-radius: 14px;
+    margin-bottom: 25px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.06);
+}
+
+.panel h2 {
+    font-size: 20px;
+    margin-bottom: 20px;
+    color: #263b63;
+}
+
+/* FORMULARIO */
+#taskForm {
+    display: flex;
+    gap: 12px;
+}
+
+#taskInput {
+    flex: 1;
+    padding: 14px;
+    border: 1px solid #d5dce5;
+    border-radius: 8px;
+    font-size: 15px;
+    outline: none;
+}
+
+#taskInput:focus {
+    border-color: #5379bd;
+}
+
+/* BOTÓN AGREGAR */
+.btn-agregar {
+    background: #365b96;
+    color: white;
+    border: none;
+    padding: 14px 20px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: bold;
+}
+
+.btn-agregar:hover {
+    background: #274675;
+}
+
+/* LISTA DE TAREAS */
+#taskList {
+    list-style: none;
+}
+
+#taskList li {
+    padding: 15px;
+    border-bottom: 1px solid #edf0f4;
+}
+
+/* TÍTULO DE LA LISTA */
+.titulo-lista {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+/* PIE DE PÁGINA */
+footer {
+    text-align: center;
+    color: #8994a3;
+    font-size: 13px;
+    padding: 15px;
+}
+
+/* DISEÑO PARA CELULARES */
+@media (max-width: 600px) {
+    #taskForm {
+        flex-direction: column;
+    }
+
+    .encabezado h1 {
+        font-size: 28px;
+    }
+
+    .btn-agregar {
+        width: 100%;
+    }
+}
